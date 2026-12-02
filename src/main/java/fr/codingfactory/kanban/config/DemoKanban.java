@@ -12,10 +12,12 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Scénario de démonstration, exécuté une fois après le démarrage.
- * C'est le "main" de notre application console.
+ * Les étapes qui modifient la base ne sont jouées que sur une base vide :
+ * aux lancements suivants, on retrouve les données enregistrées.
  */
 @Component
 public class DemoKanban implements CommandLineRunner {
@@ -30,6 +32,7 @@ public class DemoKanban implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        // US-1 : les données survivent à l'arrêt
         System.out.println();
         System.out.println("=== Au démarrage : " + tacheService.compter() + " tâche(s) enregistrée(s) ===");
 
@@ -37,28 +40,13 @@ public class DemoKanban implements CommandLineRunner {
             creerDonneesDeDemo();
         }
 
-        System.out.println("\n--- Toutes les tâches ---");
-        tacheService.lister().forEach(System.out::println);
-
-        System.out.println("\n--- Tâches EN_COURS ---");
-        tacheService.parStatut(Statut.EN_COURS).forEach(System.out::println);
-
-        System.out.println("\n--- Une transition interdite ---");
-        Tache derniere = tacheService.lister().get(tacheService.lister().size() - 1);
-        try {
-            tacheService.changerStatut(derniere.getId(), Statut.TERMINEE);
-        } catch (KanbanException e) {
-            System.out.println("Refusé : " + e.getMessage());
-        }
-
-        System.out.println("\n--- Statistiques ---");
-        Statistiques stats = tacheService.statistiques();
-        System.out.println("Par statut      : " + stats.nombreParStatutComplet());
-        System.out.println("Avancement      : " + Math.round(stats.tauxAvancement()) + " %");
-        System.out.println(stats.resumeParUtilisateur());
+        montrerTaches();
+        montrerRefus();
+        montrerStatistiques();
         System.out.println();
     }
 
+    /** Créer, assigner, faire avancer. */
     private void creerDonneesDeDemo() {
         System.out.println("Base vide : création des données de démonstration");
         Utilisateur alice = utilisateurService.creer("Alice", "alice@kanban.fr");
@@ -74,5 +62,44 @@ public class DemoKanban implements CommandLineRunner {
         tacheService.assigner(t1.getId(), alice.getId());
         tacheService.assigner(t2.getId(), bob.getId());
         tacheService.changerStatut(t2.getId(), Statut.EN_COURS);
+    }
+
+    private void montrerTaches() {
+        afficher("Toutes les tâches", tacheService.lister());
+        for (Statut statut : Statut.values()) {
+            afficher("Colonne " + statut.getLibelle(), tacheService.parStatut(statut));
+        }
+    }
+
+    /** Les règles métier refusent ces opérations, la base n'est pas modifiée. */
+    private void montrerRefus() {
+        titre("Refus métier");
+        tacheService.parStatut(Statut.A_FAIRE).stream().findFirst()
+                .ifPresent(t -> tenter(() -> tacheService.changerStatut(t.getId(), Statut.TERMINEE)));
+    }
+
+    private void montrerStatistiques() {
+        titre("Statistiques");
+        Statistiques stats = tacheService.statistiques();
+        System.out.println("Par statut      : " + stats.nombreParStatutComplet());
+        System.out.println("Avancement      : " + Math.round(stats.tauxAvancement()) + " %");
+        System.out.println(stats.resumeParUtilisateur());
+    }
+
+    private static void titre(String texte) {
+        System.out.println("\n--- " + texte + " ---");
+    }
+
+    private static void afficher(String titre, List<?> elements) {
+        titre(titre);
+        elements.forEach(System.out::println);
+    }
+
+    private static void tenter(Runnable action) {
+        try {
+            action.run();
+        } catch (KanbanException | IllegalArgumentException e) {
+            System.out.println("Refusé : " + e.getMessage());
+        }
     }
 }

@@ -1,17 +1,68 @@
-# kanban-jpa — projet de départ du TP 2 (persistance JPA)
+# KanbanBoard — la persistance
 
-Spring Boot 4.1 / Java 17. Ce projet contient le code du jour 1 (model,
-repository, exception, Statistiques), organisé en couches Spring :
+Application de gestion de tâches en Java 17 et Spring Boot 4.1. Les données sont enregistrées dans une base H2 en fichier avec Spring Data JPA.
 
-    config/       KanbanConfig (beans des repositories en mémoire), DemoKanban (scénario)
-    service/      TacheService, UtilisateurService, Statistiques
-    repository/   Repository<T,ID>, InMemoryRepository, Identifiable   ← à remplacer par JPA
-    model/        Tache, Utilisateur, Projet, Statut, Priorite
-    exception/    exceptions métier
+## Équipe et rôles
 
-## Lancer
-    mvn spring-boot:run      (ou ▶ sur KanbanApplication dans IntelliJ)
+Membres : *à compléter*
 
-Le scénario de DemoKanban s'affiche dans la console. Les données sont EN MÉMOIRE :
-à chaque lancement, on repart de zéro (« Au démarrage : 0 tâche(s) »).
-Objectif du TP 2 : qu'au deuxième lancement, les tâches soient toujours là.
+| | Mardi | Mercredi | Jeudi | Vendredi |
+|---|---|---|---|---|
+| PO | *à compléter* | *à compléter* | *à compléter* | *à compléter* |
+| SM | *à compléter* | *à compléter* | *à compléter* | *à compléter* |
+
+Tableau d'équipe : *lien GitHub Projects ou capture à ajouter*
+
+## Lancer l'application
+
+```bash
+mvn spring-boot:run
+```
+
+Ou, dans IntelliJ : ouvrir le dossier qui contient `pom.xml`, puis ▶ sur `KanbanApplication`.
+
+Le scénario `DemoKanban` s'affiche dans la console. Au premier lancement, il crée les données (« Au démarrage : 0 tâche(s) ») ; aux suivants, il les retrouve (« Au démarrage : 3 tâche(s) »). Pour repartir d'une base neuve : arrêter l'application et supprimer le dossier `data/`.
+
+## Ouvrir la console H2
+
+Pendant que l'application tourne : <http://localhost:8080/h2-console>
+
+| Champ | Valeur |
+|---|---|
+| JDBC URL | `jdbc:h2:file:./data/kanban` |
+| User Name | `sa` |
+| Password | *(vide)* |
+
+## Schéma des tables et des relations
+
+| Table | Colonnes |
+|---|---|
+| `UTILISATEUR` | `id` (PK), `nom`, `email` (unique) |
+| `TACHE` | `id` (PK), `titre`, `description`, `statut`, `priorite`, `echeance`, `assigne_id` (FK) |
+| `TACHE_ETIQUETTES` | `tache_id` (FK), `etiquette` |
+
+```mermaid
+erDiagram
+    UTILISATEUR |o--o{ TACHE : "assigne_id"
+    TACHE ||--o{ TACHE_ETIQUETTES : "tache_id"
+```
+
+## User stories implémentées
+
+| Story | Où la voir dans la démonstration |
+|---|---|
+| US-1 Persistance | « Au démarrage », au deuxième lancement |
+
+## Choix de conception
+
+- **Couches** : `config` (démonstration) → `service` (logique métier) → `repository` (Spring Data) ; `model` contient les entités, `exception` les exceptions métier. Seuls les services utilisent les repositories, injectés par constructeur.
+- **Règles métier** : les transitions de statut et les validations sont dans les entités ; l'unicité de l'email est vérifiée dans `UtilisateurService` par une requête, et garantie par une contrainte `UNIQUE` en base.
+- **`Utilisateur`** était un record : une entité JPA a besoin d'un constructeur vide et d'un id attribué par la base, c'est donc devenu une classe.
+- **Enums en `STRING`** : la base reste lisible et l'ordre des valeurs peut changer sans fausser les données.
+- **`equals` / `hashCode`** : égalité sur l'id, hashCode constant car l'id est null avant le premier `save`.
+- **Étiquettes en `EAGER`** : elles sont lues hors d'une requête au repository, un chargement tardif échouerait.
+
+## Ce qui n'a pas été fait, et pourquoi
+
+- **Should (US-6 à US-9)** et **Could (US-10 à US-13)** : nous avons donné la priorité au socle obligatoire.
+- **Bonus `@EntityGraph`** : facultatif, non traité.
