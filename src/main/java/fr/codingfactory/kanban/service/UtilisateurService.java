@@ -4,6 +4,7 @@ import fr.codingfactory.kanban.exception.EmailDejaUtiliseException;
 import fr.codingfactory.kanban.exception.UtilisateurIntrouvableException;
 import fr.codingfactory.kanban.model.Utilisateur;
 import fr.codingfactory.kanban.repository.UtilisateurRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,8 +22,9 @@ public class UtilisateurService {
         this.utilisateurs = utilisateurs;
     }
 
+    /** Tous les utilisateurs, triés par nom. */
     public List<Utilisateur> lister() {
-        return utilisateurs.findAll();
+        return utilisateurs.findAll(Sort.by("nom", "id"));
     }
 
     public Utilisateur creer(String nom, String email) {

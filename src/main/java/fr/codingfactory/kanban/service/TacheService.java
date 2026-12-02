@@ -11,6 +11,8 @@ import fr.codingfactory.kanban.model.Utilisateur;
 import fr.codingfactory.kanban.repository.ChangementStatutRepository;
 import fr.codingfactory.kanban.repository.TacheRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +43,14 @@ public class TacheService {
     /** Toutes les tâches, dans l'ordre naturel (priorité puis échéance). */
     public List<Tache> lister() {
         return taches.findAll().stream().sorted().toList();
+    }
+
+    /** Une page de tâches triée par la base ; la première page porte le numéro 1. */
+    public Page<Tache> lister(int page, int taille, TriTache tri) {
+        if (page < 1 || taille < 1) {
+            throw new IllegalArgumentException("Le numéro et la taille de page commencent à 1");
+        }
+        return taches.findAll(PageRequest.of(page - 1, taille, tri.getSort()));
     }
 
     public List<Tache> parStatut(Statut statut) {
