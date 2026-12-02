@@ -4,6 +4,7 @@ import fr.codingfactory.kanban.model.ChargePersonne;
 import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,6 +13,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface TacheRepository extends JpaRepository<Tache, Long> {
+
+    /** Charge les tâches et leurs relations en une seule requête (évite le N + 1). */
+    @Override
+    @EntityGraph(attributePaths = {"assigne", "projet", "etiquettes"})
+    List<Tache> findAll();
 
     List<Tache> findByStatut(Statut statut);
 
