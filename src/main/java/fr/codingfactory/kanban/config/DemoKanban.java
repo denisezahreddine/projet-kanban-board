@@ -38,6 +38,7 @@ public class DemoKanban implements CommandLineRunner {
 
         if (utilisateurService.compter() == 0) {
             creerDonneesDeDemo();
+            montrerSuppressions();
         }
 
         montrerTaches();
@@ -46,7 +47,7 @@ public class DemoKanban implements CommandLineRunner {
         System.out.println();
     }
 
-    /** Créer, assigner, faire avancer. */
+    /** US-2 : créer, modifier, assigner, faire avancer. */
     private void creerDonneesDeDemo() {
         System.out.println("Base vide : création des données de démonstration");
         Utilisateur alice = utilisateurService.creer("Alice", "alice@kanban.fr");
@@ -57,11 +58,22 @@ public class DemoKanban implements CommandLineRunner {
                 Priorite.HAUTE, j.plusDays(2), "ux");
         Tache t2 = tacheService.creer("Créer la base de données", null,
                 Priorite.CRITIQUE, j.plusDays(1), "back", "jpa");
-        tacheService.creer("Écrire le README", null, Priorite.BASSE, null, "doc");
+        Tache t3 = tacheService.creer("Écrire la doc", null, Priorite.MOYENNE, null, "doc");
 
+        tacheService.modifier(t3.getId(), "Écrire le README", "Lancement et schéma des tables",
+                Priorite.BASSE, null);
         tacheService.assigner(t1.getId(), alice.getId());
         tacheService.assigner(t2.getId(), bob.getId());
         tacheService.changerStatut(t2.getId(), Statut.EN_COURS);
+    }
+
+    /** US-2 : supprimer une tâche. */
+    private void montrerSuppressions() {
+        titre("Suppressions");
+        Tache aSupprimer = tacheService.creer("Tâche à supprimer", null, Priorite.BASSE, null);
+        System.out.println("Avant                           : " + tacheService.compter() + " tâche(s)");
+        tacheService.supprimer(aSupprimer.getId());
+        System.out.println("Après suppression d'une tâche   : " + tacheService.compter() + " tâche(s)");
     }
 
     private void montrerTaches() {
@@ -73,9 +85,11 @@ public class DemoKanban implements CommandLineRunner {
 
     /** Les règles métier refusent ces opérations, la base n'est pas modifiée. */
     private void montrerRefus() {
+        Long inconnu = -1L;
         titre("Refus métier");
         tacheService.parStatut(Statut.A_FAIRE).stream().findFirst()
                 .ifPresent(t -> tenter(() -> tacheService.changerStatut(t.getId(), Statut.TERMINEE)));
+        tenter(() -> tacheService.supprimer(inconnu));
     }
 
     private void montrerStatistiques() {
