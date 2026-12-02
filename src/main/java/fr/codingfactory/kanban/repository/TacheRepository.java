@@ -37,7 +37,7 @@ public interface TacheRepository extends JpaRepository<Tache, Long> {
             where (:statut is null or t.statut = :statut)
               and (:priorite is null or t.priorite = :priorite)
               and (:assigneId is null or a.id = :assigneId)
-              and (:mot is null or lower(t.titre) like lower(concat('%', :mot, '%')))
+              and (:mot is null or lower(t.titre) like lower(concat('%', cast(:mot as string), '%')))
               and (:etiquette is null or e = :etiquette)
             """)
     List<Tache> rechercher(@Param("statut") Statut statut,

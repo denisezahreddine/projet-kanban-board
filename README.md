@@ -33,6 +33,18 @@ Pendant que l'application tourne : <http://localhost:8080/h2-console>
 | User Name | `sa` |
 | Password | *(vide)* |
 
+## Utiliser PostgreSQL à la place de H2
+
+Docker doit être démarré. `compose.yaml` lance la base, le profil Spring `postgres` s'y connecte :
+
+```bash
+docker compose up -d --wait
+mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+docker compose down          # arrête la base ; ajouter -v pour effacer les données
+```
+
+Dans IntelliJ : mettre `postgres` dans *Active profiles*. Sans profil, l'application utilise H2.
+
 ## Schéma des tables et des relations
 
 | Table | Colonnes |
@@ -69,6 +81,7 @@ erDiagram
 | US-9 Statistiques par la base | « Charge par personne », « Tâches en retard » |
 | US-10 Limite de tâches en cours | « Limite de tâches en cours par personne » (premier lancement) |
 | US-11 Trier et paginer | « Tri … page 1/2 », choix 5 du menu |
+| US-12 PostgreSQL | profil `postgres` (à vérifier sur une base lancée avec Docker) |
 
 ## Choix de conception
 
@@ -85,9 +98,10 @@ erDiagram
 - **Statistiques** : la charge par personne (`group by`, `count`, projection dans le record `ChargePersonne`) et les tâches en retard sont calculées en JPQL ; le `left join` garde les personnes sans tâche. L'avancement et la répartition par statut restent en streams.
 - **Limite de tâches en cours** : réglée par `kanban.limite-en-cours`, vérifiée dans `TacheService` par une requête `countBy…`, quand une tâche passe EN_COURS et quand on assigne une tâche déjà EN_COURS.
 - **Tri et pagination** : `TriTache` associe à chaque tri un `Sort` de Spring Data (pattern Strategy : ajouter un tri ne change pas le service) ; `Pageable` limite les lignes lues. Utilisateurs et projets sont triés par nom. Pas de tri par priorité : stockée en `STRING`, la base la trierait par ordre alphabétique.
+- **PostgreSQL** : le profil `postgres` ne remplace que la connexion, le code est le même. Dans la recherche, `cast(:mot as string)` donne un type au paramètre quand il est null, ce que PostgreSQL peut exiger.
 - **Recherche** : une seule requête JPQL où un critère null est ignoré. `left join` garde les tâches non assignées ou sans étiquette ; `distinct` évite qu'une tâche à deux étiquettes apparaisse deux fois.
 
 ## Ce qui n'a pas été fait, et pourquoi
 
-- **Could (US-12 et US-13)** : nous avons donné la priorité aux stories Must et Should.
+- **Could (US-13)** : nous avons donné la priorité aux stories Must et Should.
 - **Bonus `@EntityGraph`** : facultatif, non traité.
