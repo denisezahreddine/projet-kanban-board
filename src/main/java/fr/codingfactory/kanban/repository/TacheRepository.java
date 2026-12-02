@@ -23,6 +23,8 @@ public interface TacheRepository extends JpaRepository<Tache, Long> {
 
     long countByStatut(Statut statut);
 
+    long countByAssigneIdAndStatut(Long utilisateurId, Statut statut);
+
     /**
      * Recherche multicritère : un critère null est ignoré.
      * left join : garde les tâches non assignées ou sans étiquette.

@@ -1,5 +1,6 @@
 package fr.codingfactory.kanban.service;
 
+import fr.codingfactory.kanban.exception.LimiteEnCoursException;
 import fr.codingfactory.kanban.exception.TacheIntrouvableException;
 import fr.codingfactory.kanban.model.ChangementStatut;
 import fr.codingfactory.kanban.model.ChargePersonne;
@@ -9,6 +10,7 @@ import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
 import fr.codingfactory.kanban.repository.ChangementStatutRepository;
 import fr.codingfactory.kanban.repository.TacheRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,12 +27,15 @@ public class TacheService {
     private final TacheRepository taches;
     private final UtilisateurService utilisateurs;
     private final ChangementStatutRepository changements;
+    private final int limiteEnCours;
 
     public TacheService(TacheRepository taches, UtilisateurService utilisateurs,
-                        ChangementStatutRepository changements) {
+                        ChangementStatutRepository changements,
+                        @Value("${kanban.limite-en-cours}") int limiteEnCours) {
         this.taches = taches;
         this.utilisateurs = utilisateurs;
         this.changements = changements;
+        this.limiteEnCours = limiteEnCours;
     }
 
     /** Toutes les tâches, dans l'ordre naturel (priorité puis échéance). */
@@ -86,13 +91,17 @@ public class TacheService {
     }
 
     /**
-     * Peut lever TransitionInvalideException (règle du jour 1).
+     * Peut lever TransitionInvalideException (règle du jour 1) ou LimiteEnCoursException.
      * La transaction enregistre le statut et son historique ensemble, ou pas du tout.
      */
     @Transactional
     public Tache changerStatut(Long id, Statut nouveau) {
         Tache t = trouver(id);
         Statut ancien = t.getStatut();
+        // Avant la modification : la requête de comptage écrirait d'abord le nouveau statut en base
+        if (ancien != nouveau && nouveau == Statut.EN_COURS && t.getAssigne() != null) {
+            verifierLimite(t.getAssigne());
+        }
         t.changerStatut(nouveau);
         if (ancien != nouveau) {
             changements.save(new ChangementStatut(t, ancien, nouveau));
@@ -109,6 +118,9 @@ public class TacheService {
     public Tache assigner(Long id, Long utilisateurId) {
         Tache t = trouver(id);
         Utilisateur u = utilisateurs.trouver(utilisateurId);
+        if (t.getStatut() == Statut.EN_COURS && !u.equals(t.getAssigne())) {
+            verifierLimite(u);
+        }
         t.assigner(u);
         return taches.save(t);
     }
@@ -141,6 +153,16 @@ public class TacheService {
     /** Les statistiques du jour 1, calculées avec des streams. */
     public Statistiques statistiques() {
         return new Statistiques(taches.findAll());
+    }
+
+    public int getLimiteEnCours() {
+        return limiteEnCours;
+    }
+
+    private void verifierLimite(Utilisateur u) {
+        if (taches.countByAssigneIdAndStatut(u.getId(), Statut.EN_COURS) >= limiteEnCours) {
+            throw new LimiteEnCoursException(u.getNom(), limiteEnCours);
+        }
     }
 
     private static String videEnNull(String texte) {
