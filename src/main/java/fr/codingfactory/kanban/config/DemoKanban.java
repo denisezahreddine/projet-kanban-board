@@ -13,6 +13,7 @@ import fr.codingfactory.kanban.service.Statistiques;
 import fr.codingfactory.kanban.service.TacheService;
 import fr.codingfactory.kanban.service.UtilisateurService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -22,8 +23,10 @@ import java.util.List;
  * Scénario de démonstration, exécuté une fois après le démarrage.
  * Les étapes qui modifient la base ne sont jouées que sur une base vide :
  * aux lancements suivants, on retrouve les données enregistrées.
+ * MenuConsole prend ensuite la main.
  */
 @Component
+@Order(1)
 public class DemoKanban implements CommandLineRunner {
 
     private final TacheService tacheService;

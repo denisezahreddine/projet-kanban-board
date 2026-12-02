@@ -21,7 +21,7 @@ mvn spring-boot:run
 
 Ou, dans IntelliJ : ouvrir le dossier qui contient `pom.xml`, puis ▶ sur `KanbanApplication`.
 
-Le scénario `DemoKanban` s'affiche dans la console. Au premier lancement, il crée les données (« Au démarrage : 0 tâche(s) ») ; aux suivants, il les retrouve (« Au démarrage : 3 tâche(s) »). Pour repartir d'une base neuve : arrêter l'application et supprimer le dossier `data/`.
+Le scénario `DemoKanban` s'affiche dans la console, puis un menu permet de lister, créer, faire avancer et rechercher des tâches (0 pour quitter). Au premier lancement, il crée les données (« Au démarrage : 0 tâche(s) ») ; aux suivants, il les retrouve (« Au démarrage : 3 tâche(s) »). Pour repartir d'une base neuve : arrêter l'application et supprimer le dossier `data/`.
 
 ## Ouvrir la console H2
 
@@ -62,6 +62,7 @@ erDiagram
 | US-4 Rechercher des tâches | « Titre contenant », « Recherche », « Tâches assignées à » |
 | US-5 Organiser en projets | « Projet #1 », « Suppressions » |
 | US-6 Commenter une tâche | « Commentaires de », « Suppressions » |
+| US-7 Menu console | menu affiché après le scénario |
 
 ## Choix de conception
 
@@ -73,9 +74,10 @@ erDiagram
 - **Relation Projet / Tache** : `Tache` est le côté propriétaire (`projet_id`), `Projet.taches` le côté inverse (`mappedBy`). Cette liste sert à la cascade de suppression ; la lecture passe par `findByProjetId`, car la liste est chargée tardivement.
 - **Commentaires** : même principe, la cascade de `Tache.commentaires` les supprime avec leur tâche (donc aussi avec le projet).
 - **Étiquettes en `EAGER`** : elles sont lues hors d'une requête au repository, un chargement tardif échouerait.
+- **Menu** : `MenuConsole` lit et affiche seulement ; les refus viennent des services et des entités, et sont affichés sans arrêter le programme.
 - **Recherche** : une seule requête JPQL où un critère null est ignoré. `left join` garde les tâches non assignées ou sans étiquette ; `distinct` évite qu'une tâche à deux étiquettes apparaisse deux fois.
 
 ## Ce qui n'a pas été fait, et pourquoi
 
-- **Should (US-7 à US-9)** et **Could (US-10 à US-13)** : nous avons donné la priorité au socle obligatoire.
+- **Should (US-8 et US-9)** et **Could (US-10 à US-13)** : nous avons donné la priorité au socle obligatoire.
 - **Bonus `@EntityGraph`** : facultatif, non traité.
