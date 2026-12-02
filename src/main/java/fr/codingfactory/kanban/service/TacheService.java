@@ -2,6 +2,7 @@ package fr.codingfactory.kanban.service;
 
 import fr.codingfactory.kanban.exception.TacheIntrouvableException;
 import fr.codingfactory.kanban.model.ChangementStatut;
+import fr.codingfactory.kanban.model.ChargePersonne;
 import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
@@ -125,6 +126,16 @@ public class TacheService {
 
     public long compter(Statut statut) {
         return taches.countByStatut(statut);
+    }
+
+    /** Calculée par la base : tâches non terminées par personne. */
+    public List<ChargePersonne> chargeParPersonne() {
+        return taches.chargeParPersonne();
+    }
+
+    /** Calculées par la base : échéance dépassée et tâche non terminée. */
+    public List<Tache> enRetard() {
+        return taches.enRetard(LocalDate.now());
     }
 
     /** Les statistiques du jour 1, calculées avec des streams. */
