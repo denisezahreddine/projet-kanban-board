@@ -4,14 +4,10 @@ Application de gestion de tâches en Java 17 et Spring Boot 4.1. Les données so
 
 ## Équipe et rôles
 
-Membres : *à compléter*
-
-| | Mardi | Mercredi | Jeudi | Vendredi |
-|---|---|---|---|---|
-| PO | *à compléter* | *à compléter* | *à compléter* | *à compléter* |
-| SM | *à compléter* | *à compléter* | *à compléter* | *à compléter* |
-
-Tableau d'équipe : *lien GitHub Projects ou capture à ajouter*
+Membres : 
+- Ivan Besevic
+- Axel Delluc
+- Denise Zahreddine
 
 ## Lancer l'application
 
