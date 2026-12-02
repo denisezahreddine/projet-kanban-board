@@ -121,6 +121,4 @@ erDiagram
 
 **Limite.** La correction porte sur la liste complète. Les autres requêtes (`findByStatut`, recherche, pages…) gardent le chargement par défaut. Pour les pages, joindre la collection d'étiquettes obligerait Hibernate à paginer en mémoire.
 
-## Ce qui n'a pas été fait, et pourquoi
 
-- **Interface web, API REST, authentification, déploiement** : hors périmètre (Won't).
