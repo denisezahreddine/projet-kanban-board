@@ -38,12 +38,14 @@ Pendant que l'application tourne : <http://localhost:8080/h2-console>
 | Table | Colonnes |
 |---|---|
 | `UTILISATEUR` | `id` (PK), `nom`, `email` (unique) |
-| `TACHE` | `id` (PK), `titre`, `description`, `statut`, `priorite`, `echeance`, `assigne_id` (FK) |
+| `PROJET` | `id` (PK), `nom` |
+| `TACHE` | `id` (PK), `titre`, `description`, `statut`, `priorite`, `echeance`, `assigne_id` (FK), `projet_id` (FK) |
 | `TACHE_ETIQUETTES` | `tache_id` (FK), `etiquette` |
 
 ```mermaid
 erDiagram
     UTILISATEUR |o--o{ TACHE : "assigne_id"
+    PROJET |o--o{ TACHE : "projet_id"
     TACHE ||--o{ TACHE_ETIQUETTES : "tache_id"
 ```
 
@@ -55,6 +57,7 @@ erDiagram
 | US-2 Gérer les tâches | données de démonstration, « Suppressions », « Refus métier » |
 | US-3 Gérer les utilisateurs | « Utilisateurs », « Refus métier » |
 | US-4 Rechercher des tâches | « Titre contenant », « Recherche », « Tâches assignées à » |
+| US-5 Organiser en projets | « Projet #1 », « Suppressions » |
 
 ## Choix de conception
 
@@ -63,6 +66,7 @@ erDiagram
 - **`Utilisateur`** était un record : une entité JPA a besoin d'un constructeur vide et d'un id attribué par la base, c'est donc devenu une classe.
 - **Enums en `STRING`** : la base reste lisible et l'ordre des valeurs peut changer sans fausser les données.
 - **`equals` / `hashCode`** : égalité sur l'id, hashCode constant car l'id est null avant le premier `save`.
+- **Relation Projet / Tache** : `Tache` est le côté propriétaire (`projet_id`), `Projet.taches` le côté inverse (`mappedBy`). Cette liste sert à la cascade de suppression ; la lecture passe par `findByProjetId`, car la liste est chargée tardivement.
 - **Étiquettes en `EAGER`** : elles sont lues hors d'une requête au repository, un chargement tardif échouerait.
 - **Recherche** : une seule requête JPQL où un critère null est ignoré. `left join` garde les tâches non assignées ou sans étiquette ; `distinct` évite qu'une tâche à deux étiquettes apparaisse deux fois.
 
