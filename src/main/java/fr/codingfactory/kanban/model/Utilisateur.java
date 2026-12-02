@@ -28,7 +28,7 @@ public class Utilisateur {
         if (nom == null || nom.isBlank()) {
             throw new IllegalArgumentException("Le nom est obligatoire");
         }
-        if (email == null || !email.contains("@")) {
+        if (email == null || !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
             throw new IllegalArgumentException("Email invalide : " + email);
         }
         this.nom = nom;
