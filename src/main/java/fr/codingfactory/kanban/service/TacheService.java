@@ -35,6 +35,26 @@ public class TacheService {
         return taches.findByStatut(statut).stream().sorted().toList();
     }
 
+    public List<Tache> parTitre(String mot) {
+        return taches.findByTitreContainingIgnoreCase(mot).stream().sorted().toList();
+    }
+
+    public List<Tache> assigneesA(Long utilisateurId) {
+        utilisateurs.trouver(utilisateurId);     // exception si l'utilisateur n'existe pas
+        return taches.findByAssigneId(utilisateurId).stream().sorted().toList();
+    }
+
+    /** Tous les critères sont facultatifs et combinables : null ou vide = ignoré. */
+    public List<Tache> rechercher(Statut statut, Priorite priorite, Long assigneId,
+                                  String mot, String etiquette) {
+        String etiquetteCherchee = videEnNull(etiquette);
+        if (etiquetteCherchee != null) {
+            etiquetteCherchee = etiquetteCherchee.toLowerCase();   // comme dans ajouterEtiquette
+        }
+        return taches.rechercher(statut, priorite, assigneId, videEnNull(mot), etiquetteCherchee)
+                .stream().sorted().toList();
+    }
+
     public Tache trouver(Long id) {
         return taches.findById(id).orElseThrow(() -> new TacheIntrouvableException(id));
     }
@@ -83,8 +103,16 @@ public class TacheService {
         return taches.count();
     }
 
+    public long compter(Statut statut) {
+        return taches.countByStatut(statut);
+    }
+
     /** Les statistiques du jour 1, calculées avec des streams. */
     public Statistiques statistiques() {
         return new Statistiques(taches.findAll());
+    }
+
+    private static String videEnNull(String texte) {
+        return texte == null || texte.isBlank() ? null : texte.trim();
     }
 }

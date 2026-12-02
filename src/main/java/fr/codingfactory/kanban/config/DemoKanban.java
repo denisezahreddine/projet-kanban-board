@@ -43,6 +43,7 @@ public class DemoKanban implements CommandLineRunner {
 
         montrerTaches();
         montrerRefus();
+        montrerRecherches();
         montrerStatistiques();
         System.out.println();
     }
@@ -80,7 +81,8 @@ public class DemoKanban implements CommandLineRunner {
         afficher("Utilisateurs", utilisateurService.lister());
         afficher("Toutes les tâches", tacheService.lister());
         for (Statut statut : Statut.values()) {
-            afficher("Colonne " + statut.getLibelle(), tacheService.parStatut(statut));
+            afficher("Colonne " + statut.getLibelle() + " (" + tacheService.compter(statut) + ")",
+                    tacheService.parStatut(statut));
         }
     }
 
@@ -91,9 +93,27 @@ public class DemoKanban implements CommandLineRunner {
         tacheService.parStatut(Statut.A_FAIRE).stream().findFirst()
                 .ifPresent(t -> tenter(() -> tacheService.changerStatut(t.getId(), Statut.TERMINEE)));
         tenter(() -> tacheService.supprimer(inconnu));
+        tenter(() -> tacheService.assigneesA(inconnu));
         tenter(() -> utilisateurService.creer("Alice bis", "ALICE@kanban.fr"));
         tenter(() -> utilisateurService.creer("", "sans.nom@kanban.fr"));
         tenter(() -> utilisateurService.creer("Charlie", "email-invalide"));
+    }
+
+    /** US-4 : requêtes dérivées et recherche multicritère en JPQL. */
+    private void montrerRecherches() {
+        afficher("Titre contenant « ÉCRAN »", tacheService.parTitre("ÉCRAN"));
+        afficher("Recherche : priorité CRITIQUE et mot « BASE »",
+                tacheService.rechercher(null, Priorite.CRITIQUE, null, "BASE", null));
+        afficher("Recherche : étiquette « UX »",
+                tacheService.rechercher(null, null, null, null, "UX"));
+        afficher("Recherche : sans critère",
+                tacheService.rechercher(null, null, null, "", ""));
+
+        Utilisateur premier = utilisateurService.lister().get(0);
+        afficher("Recherche : A_FAIRE et assignée à " + premier.getNom(),
+                tacheService.rechercher(Statut.A_FAIRE, null, premier.getId(), null, null));
+        afficher("Tâches assignées à " + premier.getNom() + " (utilisateur " + premier.getId() + ")",
+                tacheService.assigneesA(premier.getId()));
     }
 
     private void montrerStatistiques() {

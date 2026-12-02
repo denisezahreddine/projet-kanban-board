@@ -54,6 +54,7 @@ erDiagram
 | US-1 Persistance | « Au démarrage », au deuxième lancement |
 | US-2 Gérer les tâches | données de démonstration, « Suppressions », « Refus métier » |
 | US-3 Gérer les utilisateurs | « Utilisateurs », « Refus métier » |
+| US-4 Rechercher des tâches | « Titre contenant », « Recherche », « Tâches assignées à » |
 
 ## Choix de conception
 
@@ -63,6 +64,7 @@ erDiagram
 - **Enums en `STRING`** : la base reste lisible et l'ordre des valeurs peut changer sans fausser les données.
 - **`equals` / `hashCode`** : égalité sur l'id, hashCode constant car l'id est null avant le premier `save`.
 - **Étiquettes en `EAGER`** : elles sont lues hors d'une requête au repository, un chargement tardif échouerait.
+- **Recherche** : une seule requête JPQL où un critère null est ignoré. `left join` garde les tâches non assignées ou sans étiquette ; `distinct` évite qu'une tâche à deux étiquettes apparaisse deux fois.
 
 ## Ce qui n'a pas été fait, et pourquoi
 
