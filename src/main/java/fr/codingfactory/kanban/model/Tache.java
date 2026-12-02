@@ -66,6 +66,10 @@ public class Tache implements Comparable<Tache> {
     @JoinColumn(name = "assigne_id")
     private Utilisateur assigne;         // peut être null
 
+    @ManyToOne
+    @JoinColumn(name = "projet_id")
+    private Projet projet;               // peut être null
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "tache_etiquettes", joinColumns = @JoinColumn(name = "tache_id"))
     @Column(name = "etiquette")
@@ -162,6 +166,7 @@ public class Tache implements Comparable<Tache> {
     }
 
     public void setEcheance(LocalDate echeance) { this.echeance = echeance; }
+    public void setProjet(Projet projet) { this.projet = projet; }
 
     // ---------- equals / hashCode / compareTo / toString ----------
 

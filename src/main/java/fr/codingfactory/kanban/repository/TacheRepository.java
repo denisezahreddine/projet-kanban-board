@@ -17,6 +17,8 @@ public interface TacheRepository extends JpaRepository<Tache, Long> {
 
     List<Tache> findByTitreContainingIgnoreCase(String mot);
 
+    List<Tache> findByProjetId(Long projetId);
+
     long countByStatut(Statut statut);
 
     /**

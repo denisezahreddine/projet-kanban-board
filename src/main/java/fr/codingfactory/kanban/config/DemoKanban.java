@@ -2,9 +2,11 @@ package fr.codingfactory.kanban.config;
 
 import fr.codingfactory.kanban.exception.KanbanException;
 import fr.codingfactory.kanban.model.Priorite;
+import fr.codingfactory.kanban.model.Projet;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
+import fr.codingfactory.kanban.service.ProjetService;
 import fr.codingfactory.kanban.service.Statistiques;
 import fr.codingfactory.kanban.service.TacheService;
 import fr.codingfactory.kanban.service.UtilisateurService;
@@ -24,10 +26,13 @@ public class DemoKanban implements CommandLineRunner {
 
     private final TacheService tacheService;
     private final UtilisateurService utilisateurService;
+    private final ProjetService projetService;
 
-    public DemoKanban(TacheService tacheService, UtilisateurService utilisateurService) {
+    public DemoKanban(TacheService tacheService, UtilisateurService utilisateurService,
+                      ProjetService projetService) {
         this.tacheService = tacheService;
         this.utilisateurService = utilisateurService;
+        this.projetService = projetService;
     }
 
     @Override
@@ -44,11 +49,12 @@ public class DemoKanban implements CommandLineRunner {
         montrerTaches();
         montrerRefus();
         montrerRecherches();
+        montrerProjets();
         montrerStatistiques();
         System.out.println();
     }
 
-    /** US-2, US-3 : créer, modifier, assigner, faire avancer. */
+    /** US-2, US-3, US-5 : créer, modifier, assigner, faire avancer, ranger dans un projet. */
     private void creerDonneesDeDemo() {
         System.out.println("Base vide : création des données de démonstration");
         Utilisateur alice = utilisateurService.creer("Alice", "alice@kanban.fr");
@@ -66,15 +72,25 @@ public class DemoKanban implements CommandLineRunner {
         tacheService.assigner(t1.getId(), alice.getId());
         tacheService.assigner(t2.getId(), bob.getId());
         tacheService.changerStatut(t2.getId(), Statut.EN_COURS);
+
+        Projet projet = projetService.creer("KanbanBoard");
+        projetService.ajouterTache(projet.getId(), t1.getId());
+        projetService.ajouterTache(projet.getId(), t2.getId());
     }
 
-    /** US-2 : supprimer une tâche. */
+    /** US-2 et US-5 : supprimer une tâche, puis un projet avec ses tâches. */
     private void montrerSuppressions() {
         titre("Suppressions");
         Tache aSupprimer = tacheService.creer("Tâche à supprimer", null, Priorite.BASSE, null);
+        Projet jetable = projetService.creer("Projet jetable");
+        Tache duProjet = tacheService.creer("Tâche du projet jetable", null, Priorite.BASSE, null, "test");
+        projetService.ajouterTache(jetable.getId(), duProjet.getId());
+
         System.out.println("Avant                           : " + tacheService.compter() + " tâche(s)");
         tacheService.supprimer(aSupprimer.getId());
         System.out.println("Après suppression d'une tâche   : " + tacheService.compter() + " tâche(s)");
+        projetService.supprimer(jetable.getId());
+        System.out.println("Après suppression d'un projet   : " + tacheService.compter() + " tâche(s)");
     }
 
     private void montrerTaches() {
@@ -94,6 +110,7 @@ public class DemoKanban implements CommandLineRunner {
                 .ifPresent(t -> tenter(() -> tacheService.changerStatut(t.getId(), Statut.TERMINEE)));
         tenter(() -> tacheService.supprimer(inconnu));
         tenter(() -> tacheService.assigneesA(inconnu));
+        tenter(() -> projetService.taches(inconnu));
         tenter(() -> utilisateurService.creer("Alice bis", "ALICE@kanban.fr"));
         tenter(() -> utilisateurService.creer("", "sans.nom@kanban.fr"));
         tenter(() -> utilisateurService.creer("Charlie", "email-invalide"));
@@ -114,6 +131,13 @@ public class DemoKanban implements CommandLineRunner {
                 tacheService.rechercher(Statut.A_FAIRE, null, premier.getId(), null, null));
         afficher("Tâches assignées à " + premier.getNom() + " (utilisateur " + premier.getId() + ")",
                 tacheService.assigneesA(premier.getId()));
+    }
+
+    /** US-5 : les tâches de chaque projet. */
+    private void montrerProjets() {
+        for (Projet projet : projetService.lister()) {
+            afficher(projet.toString(), projetService.taches(projet.getId()));
+        }
     }
 
     private void montrerStatistiques() {
