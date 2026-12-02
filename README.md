@@ -33,6 +33,14 @@ Pendant que l'application tourne : <http://localhost:8080/h2-console>
 | User Name | `sa` |
 | Password | *(vide)* |
 
+## Lancer les tests
+
+```bash
+mvn test
+```
+
+Les tests `@DataJpaTest` utilisent une base H2 en mémoire : ils ne touchent pas au dossier `data/`.
+
 ## Utiliser PostgreSQL à la place de H2
 
 Docker doit être démarré. `compose.yaml` lance la base, le profil Spring `postgres` s'y connecte :
@@ -82,6 +90,7 @@ erDiagram
 | US-10 Limite de tâches en cours | « Limite de tâches en cours par personne » (premier lancement) |
 | US-11 Trier et paginer | « Tri … page 1/2 », choix 5 du menu |
 | US-12 PostgreSQL | profil `postgres` (à vérifier sur une base lancée avec Docker) |
+| US-13 Tests des repositories | `mvn test` |
 
 ## Choix de conception
 
@@ -103,5 +112,5 @@ erDiagram
 
 ## Ce qui n'a pas été fait, et pourquoi
 
-- **Could (US-13)** : nous avons donné la priorité aux stories Must et Should.
+- **Interface web, API REST, authentification, déploiement** : hors périmètre (Won't).
 - **Bonus `@EntityGraph`** : facultatif, non traité.
