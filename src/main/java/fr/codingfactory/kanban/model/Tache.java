@@ -76,16 +76,10 @@ public class Tache implements Comparable<Tache> {
     }
 
     public Tache(String titre, String description, Priorite priorite, LocalDate echeance) {
-        if (titre == null || titre.isBlank()) {
-            throw new IllegalArgumentException("Le titre est obligatoire");
-        }
-        if (priorite == null) {
-            throw new IllegalArgumentException("La priorité est obligatoire");
-        }
-        this.titre = titre;
-        this.description = description;
-        this.priorite = priorite;
-        this.echeance = echeance;
+        setTitre(titre);
+        setDescription(description);
+        setPriorite(priorite);
+        setEcheance(echeance);
     }
 
     // ---------- Méthodes métier ----------
@@ -159,7 +153,14 @@ public class Tache implements Comparable<Tache> {
     }
 
     public void setDescription(String description) { this.description = description; }
-    public void setPriorite(Priorite priorite) { this.priorite = priorite; }
+
+    public void setPriorite(Priorite priorite) {
+        if (priorite == null) {
+            throw new IllegalArgumentException("La priorité est obligatoire");
+        }
+        this.priorite = priorite;
+    }
+
     public void setEcheance(LocalDate echeance) { this.echeance = echeance; }
 
     // ---------- equals / hashCode / compareTo / toString ----------

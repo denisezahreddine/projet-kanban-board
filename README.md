@@ -52,6 +52,7 @@ erDiagram
 | Story | Où la voir dans la démonstration |
 |---|---|
 | US-1 Persistance | « Au démarrage », au deuxième lancement |
+| US-2 Gérer les tâches | données de démonstration, « Suppressions », « Refus métier » |
 
 ## Choix de conception
 
