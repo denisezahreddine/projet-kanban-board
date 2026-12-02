@@ -1,6 +1,7 @@
 package fr.codingfactory.kanban.config;
 
 import fr.codingfactory.kanban.exception.KanbanException;
+import fr.codingfactory.kanban.model.ChangementStatut;
 import fr.codingfactory.kanban.model.Commentaire;
 import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Projet;
@@ -58,6 +59,7 @@ public class DemoKanban implements CommandLineRunner {
         montrerRecherches();
         montrerProjets();
         montrerCommentaires();
+        montrerHistorique();
         montrerStatistiques();
         System.out.println();
     }
@@ -89,12 +91,13 @@ public class DemoKanban implements CommandLineRunner {
         commentaireService.commenter(t2.getId(), bob.getId(), "C'est fait, les tables sont là.");
     }
 
-    /** US-2, US-5, US-6 : supprimer une tâche commentée, puis un projet avec ses tâches. */
+    /** US-2, US-5, US-6, US-8 : supprimer une tâche commentée et son historique, puis un projet avec ses tâches. */
     private void montrerSuppressions() {
         titre("Suppressions");
         Tache aSupprimer = tacheService.creer("Tâche à supprimer", null, Priorite.BASSE, null);
         Long auteurId = utilisateurService.lister().get(0).getId();
         commentaireService.commenter(aSupprimer.getId(), auteurId, "Commentaire à supprimer");
+        tacheService.changerStatut(aSupprimer.getId(), Statut.EN_COURS);
         Projet jetable = projetService.creer("Projet jetable");
         Tache duProjet = tacheService.creer("Tâche du projet jetable", null, Priorite.BASSE, null, "test");
         projetService.ajouterTache(jetable.getId(), duProjet.getId());
@@ -164,6 +167,16 @@ public class DemoKanban implements CommandLineRunner {
             List<Commentaire> commentaires = commentaireService.deLaTache(tache.getId());
             if (!commentaires.isEmpty()) {
                 afficher("Commentaires de " + tache, commentaires);
+            }
+        }
+    }
+
+    /** US-8 : l'historique de chaque tâche qui a changé de statut. */
+    private void montrerHistorique() {
+        for (Tache tache : tacheService.lister()) {
+            List<ChangementStatut> historique = tacheService.historique(tache.getId());
+            if (!historique.isEmpty()) {
+                afficher("Historique de " + tache, historique);
             }
         }
     }
