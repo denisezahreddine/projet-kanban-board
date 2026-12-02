@@ -41,12 +41,15 @@ Pendant que l'application tourne : <http://localhost:8080/h2-console>
 | `PROJET` | `id` (PK), `nom` |
 | `TACHE` | `id` (PK), `titre`, `description`, `statut`, `priorite`, `echeance`, `assigne_id` (FK), `projet_id` (FK) |
 | `TACHE_ETIQUETTES` | `tache_id` (FK), `etiquette` |
+| `COMMENTAIRE` | `id` (PK), `texte`, `date`, `auteur_id` (FK), `tache_id` (FK) |
 
 ```mermaid
 erDiagram
     UTILISATEUR |o--o{ TACHE : "assigne_id"
     PROJET |o--o{ TACHE : "projet_id"
     TACHE ||--o{ TACHE_ETIQUETTES : "tache_id"
+    TACHE ||--o{ COMMENTAIRE : "tache_id"
+    UTILISATEUR ||--o{ COMMENTAIRE : "auteur_id"
 ```
 
 ## User stories implémentées
@@ -58,6 +61,7 @@ erDiagram
 | US-3 Gérer les utilisateurs | « Utilisateurs », « Refus métier » |
 | US-4 Rechercher des tâches | « Titre contenant », « Recherche », « Tâches assignées à » |
 | US-5 Organiser en projets | « Projet #1 », « Suppressions » |
+| US-6 Commenter une tâche | « Commentaires de », « Suppressions » |
 
 ## Choix de conception
 
@@ -67,10 +71,11 @@ erDiagram
 - **Enums en `STRING`** : la base reste lisible et l'ordre des valeurs peut changer sans fausser les données.
 - **`equals` / `hashCode`** : égalité sur l'id, hashCode constant car l'id est null avant le premier `save`.
 - **Relation Projet / Tache** : `Tache` est le côté propriétaire (`projet_id`), `Projet.taches` le côté inverse (`mappedBy`). Cette liste sert à la cascade de suppression ; la lecture passe par `findByProjetId`, car la liste est chargée tardivement.
+- **Commentaires** : même principe, la cascade de `Tache.commentaires` les supprime avec leur tâche (donc aussi avec le projet).
 - **Étiquettes en `EAGER`** : elles sont lues hors d'une requête au repository, un chargement tardif échouerait.
 - **Recherche** : une seule requête JPQL où un critère null est ignoré. `left join` garde les tâches non assignées ou sans étiquette ; `distinct` évite qu'une tâche à deux étiquettes apparaisse deux fois.
 
 ## Ce qui n'a pas été fait, et pourquoi
 
-- **Should (US-6 à US-9)** et **Could (US-10 à US-13)** : nous avons donné la priorité au socle obligatoire.
+- **Should (US-7 à US-9)** et **Could (US-10 à US-13)** : nous avons donné la priorité au socle obligatoire.
 - **Bonus `@EntityGraph`** : facultatif, non traité.

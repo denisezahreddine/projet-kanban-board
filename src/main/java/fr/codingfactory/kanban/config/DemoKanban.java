@@ -1,11 +1,13 @@
 package fr.codingfactory.kanban.config;
 
 import fr.codingfactory.kanban.exception.KanbanException;
+import fr.codingfactory.kanban.model.Commentaire;
 import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Projet;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
+import fr.codingfactory.kanban.service.CommentaireService;
 import fr.codingfactory.kanban.service.ProjetService;
 import fr.codingfactory.kanban.service.Statistiques;
 import fr.codingfactory.kanban.service.TacheService;
@@ -27,12 +29,14 @@ public class DemoKanban implements CommandLineRunner {
     private final TacheService tacheService;
     private final UtilisateurService utilisateurService;
     private final ProjetService projetService;
+    private final CommentaireService commentaireService;
 
     public DemoKanban(TacheService tacheService, UtilisateurService utilisateurService,
-                      ProjetService projetService) {
+                      ProjetService projetService, CommentaireService commentaireService) {
         this.tacheService = tacheService;
         this.utilisateurService = utilisateurService;
         this.projetService = projetService;
+        this.commentaireService = commentaireService;
     }
 
     @Override
@@ -50,11 +54,12 @@ public class DemoKanban implements CommandLineRunner {
         montrerRefus();
         montrerRecherches();
         montrerProjets();
+        montrerCommentaires();
         montrerStatistiques();
         System.out.println();
     }
 
-    /** US-2, US-3, US-5 : créer, modifier, assigner, faire avancer, ranger dans un projet. */
+    /** US-2, US-3, US-5, US-6 : créer, modifier, assigner, faire avancer, ranger, commenter. */
     private void creerDonneesDeDemo() {
         System.out.println("Base vide : création des données de démonstration");
         Utilisateur alice = utilisateurService.creer("Alice", "alice@kanban.fr");
@@ -76,21 +81,31 @@ public class DemoKanban implements CommandLineRunner {
         Projet projet = projetService.creer("KanbanBoard");
         projetService.ajouterTache(projet.getId(), t1.getId());
         projetService.ajouterTache(projet.getId(), t2.getId());
+
+        commentaireService.commenter(t2.getId(), alice.getId(), "Pense à vérifier la console H2.");
+        commentaireService.commenter(t2.getId(), bob.getId(), "C'est fait, les tables sont là.");
     }
 
-    /** US-2 et US-5 : supprimer une tâche, puis un projet avec ses tâches. */
+    /** US-2, US-5, US-6 : supprimer une tâche commentée, puis un projet avec ses tâches. */
     private void montrerSuppressions() {
         titre("Suppressions");
         Tache aSupprimer = tacheService.creer("Tâche à supprimer", null, Priorite.BASSE, null);
+        Long auteurId = utilisateurService.lister().get(0).getId();
+        commentaireService.commenter(aSupprimer.getId(), auteurId, "Commentaire à supprimer");
         Projet jetable = projetService.creer("Projet jetable");
         Tache duProjet = tacheService.creer("Tâche du projet jetable", null, Priorite.BASSE, null, "test");
         projetService.ajouterTache(jetable.getId(), duProjet.getId());
 
-        System.out.println("Avant                           : " + tacheService.compter() + " tâche(s)");
+        afficherTotaux("Avant                         ");
         tacheService.supprimer(aSupprimer.getId());
-        System.out.println("Après suppression d'une tâche   : " + tacheService.compter() + " tâche(s)");
+        afficherTotaux("Après suppression d'une tâche ");
         projetService.supprimer(jetable.getId());
-        System.out.println("Après suppression d'un projet   : " + tacheService.compter() + " tâche(s)");
+        afficherTotaux("Après suppression d'un projet ");
+    }
+
+    private void afficherTotaux(String moment) {
+        System.out.println(moment + " : " + tacheService.compter() + " tâche(s), "
+                + commentaireService.compter() + " commentaire(s)");
     }
 
     private void montrerTaches() {
@@ -137,6 +152,16 @@ public class DemoKanban implements CommandLineRunner {
     private void montrerProjets() {
         for (Projet projet : projetService.lister()) {
             afficher(projet.toString(), projetService.taches(projet.getId()));
+        }
+    }
+
+    /** US-6 : les commentaires de chaque tâche commentée. */
+    private void montrerCommentaires() {
+        for (Tache tache : tacheService.lister()) {
+            List<Commentaire> commentaires = commentaireService.deLaTache(tache.getId());
+            if (!commentaires.isEmpty()) {
+                afficher("Commentaires de " + tache, commentaires);
+            }
         }
     }
 
