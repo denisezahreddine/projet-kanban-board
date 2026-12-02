@@ -110,7 +110,21 @@ erDiagram
 - **PostgreSQL** : le profil `postgres` ne remplace que la connexion, le code est le même. Dans la recherche, `cast(:mot as string)` donne un type au paramètre quand il est null, ce que PostgreSQL peut exiger.
 - **Recherche** : une seule requête JPQL où un critère null est ignoré. `left join` garde les tâches non assignées ou sans étiquette ; `distinct` évite qu'une tâche à deux étiquettes apparaisse deux fois.
 
+## Bonus : le N + 1 et `@EntityGraph`
+
+**Le problème.** `TacheRepository.findAll()` (choix 1 du menu, statistiques) lisait les tâches en une requête, puis la personne, le projet et les étiquettes par des requêtes séparées, tâche par tâche.
+
+**La correction.** `@EntityGraph(attributePaths = {"assigne", "projet", "etiquettes"})` sur `findAll()` : tout est lu par une seule requête avec jointures.
+
+| Nombre de requêtes pour lister les tâches | Avant | Après |
+|---|---|---|
+| Démonstration (3 tâches), comptées avec `show-sql` | 7 | 1 |
+| `ChargementTachesTest` (10 tâches, 10 personnes, 10 projets) | 31 | 1 |
+
+**Où le voir.** Dans la console, juste avant « Toutes les tâches ». Pour revoir l'« avant », commenter l'annotation et relancer. `ChargementTachesTest` échoue si le N + 1 revient.
+
+**Limite.** La correction porte sur la liste complète. Les autres requêtes (`findByStatut`, recherche, pages…) gardent le chargement par défaut. Pour les pages, joindre la collection d'étiquettes obligerait Hibernate à paginer en mémoire.
+
 ## Ce qui n'a pas été fait, et pourquoi
 
 - **Interface web, API REST, authentification, déploiement** : hors périmètre (Won't).
-- **Bonus `@EntityGraph`** : facultatif, non traité.
