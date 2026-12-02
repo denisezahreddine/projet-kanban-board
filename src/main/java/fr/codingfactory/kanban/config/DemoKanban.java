@@ -47,7 +47,7 @@ public class DemoKanban implements CommandLineRunner {
         System.out.println();
     }
 
-    /** US-2 : créer, modifier, assigner, faire avancer. */
+    /** US-2, US-3 : créer, modifier, assigner, faire avancer. */
     private void creerDonneesDeDemo() {
         System.out.println("Base vide : création des données de démonstration");
         Utilisateur alice = utilisateurService.creer("Alice", "alice@kanban.fr");
@@ -77,6 +77,7 @@ public class DemoKanban implements CommandLineRunner {
     }
 
     private void montrerTaches() {
+        afficher("Utilisateurs", utilisateurService.lister());
         afficher("Toutes les tâches", tacheService.lister());
         for (Statut statut : Statut.values()) {
             afficher("Colonne " + statut.getLibelle(), tacheService.parStatut(statut));
@@ -90,6 +91,9 @@ public class DemoKanban implements CommandLineRunner {
         tacheService.parStatut(Statut.A_FAIRE).stream().findFirst()
                 .ifPresent(t -> tenter(() -> tacheService.changerStatut(t.getId(), Statut.TERMINEE)));
         tenter(() -> tacheService.supprimer(inconnu));
+        tenter(() -> utilisateurService.creer("Alice bis", "ALICE@kanban.fr"));
+        tenter(() -> utilisateurService.creer("", "sans.nom@kanban.fr"));
+        tenter(() -> utilisateurService.creer("Charlie", "email-invalide"));
     }
 
     private void montrerStatistiques() {

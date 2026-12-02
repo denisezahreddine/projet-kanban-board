@@ -53,6 +53,7 @@ erDiagram
 |---|---|
 | US-1 Persistance | « Au démarrage », au deuxième lancement |
 | US-2 Gérer les tâches | données de démonstration, « Suppressions », « Refus métier » |
+| US-3 Gérer les utilisateurs | « Utilisateurs », « Refus métier » |
 
 ## Choix de conception
 
