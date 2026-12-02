@@ -1,12 +1,15 @@
 package fr.codingfactory.kanban.service;
 
 import fr.codingfactory.kanban.exception.TacheIntrouvableException;
+import fr.codingfactory.kanban.model.ChangementStatut;
 import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
+import fr.codingfactory.kanban.repository.ChangementStatutRepository;
 import fr.codingfactory.kanban.repository.TacheRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -20,10 +23,13 @@ public class TacheService {
 
     private final TacheRepository taches;
     private final UtilisateurService utilisateurs;
+    private final ChangementStatutRepository changements;
 
-    public TacheService(TacheRepository taches, UtilisateurService utilisateurs) {
+    public TacheService(TacheRepository taches, UtilisateurService utilisateurs,
+                        ChangementStatutRepository changements) {
         this.taches = taches;
         this.utilisateurs = utilisateurs;
+        this.changements = changements;
     }
 
     /** Toutes les tâches, dans l'ordre naturel (priorité puis échéance). */
@@ -78,11 +84,25 @@ public class TacheService {
         return taches.save(t);
     }
 
-    /** Peut lever TransitionInvalideException (règle du jour 1). */
+    /**
+     * Peut lever TransitionInvalideException (règle du jour 1).
+     * La transaction enregistre le statut et son historique ensemble, ou pas du tout.
+     */
+    @Transactional
     public Tache changerStatut(Long id, Statut nouveau) {
         Tache t = trouver(id);
+        Statut ancien = t.getStatut();
         t.changerStatut(nouveau);
+        if (ancien != nouveau) {
+            changements.save(new ChangementStatut(t, ancien, nouveau));
+        }
         return taches.save(t);
+    }
+
+    /** Les changements de statut d'une tâche, du plus ancien au plus récent. */
+    public List<ChangementStatut> historique(Long id) {
+        trouver(id);     // exception si la tâche n'existe pas
+        return changements.findByTacheIdOrderByDateAsc(id);
     }
 
     public Tache assigner(Long id, Long utilisateurId) {

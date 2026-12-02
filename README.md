@@ -42,6 +42,7 @@ Pendant que l'application tourne : <http://localhost:8080/h2-console>
 | `TACHE` | `id` (PK), `titre`, `description`, `statut`, `priorite`, `echeance`, `assigne_id` (FK), `projet_id` (FK) |
 | `TACHE_ETIQUETTES` | `tache_id` (FK), `etiquette` |
 | `COMMENTAIRE` | `id` (PK), `texte`, `date`, `auteur_id` (FK), `tache_id` (FK) |
+| `CHANGEMENT_STATUT` | `id` (PK), `ancien`, `nouveau`, `date`, `tache_id` (FK) |
 
 ```mermaid
 erDiagram
@@ -49,6 +50,7 @@ erDiagram
     PROJET |o--o{ TACHE : "projet_id"
     TACHE ||--o{ TACHE_ETIQUETTES : "tache_id"
     TACHE ||--o{ COMMENTAIRE : "tache_id"
+    TACHE ||--o{ CHANGEMENT_STATUT : "tache_id"
     UTILISATEUR ||--o{ COMMENTAIRE : "auteur_id"
 ```
 
@@ -63,6 +65,7 @@ erDiagram
 | US-5 Organiser en projets | « Projet #1 », « Suppressions » |
 | US-6 Commenter une tâche | « Commentaires de », « Suppressions » |
 | US-7 Menu console | menu affiché après le scénario |
+| US-8 Historique des statuts | « Historique de » |
 
 ## Choix de conception
 
@@ -73,11 +76,12 @@ erDiagram
 - **`equals` / `hashCode`** : égalité sur l'id, hashCode constant car l'id est null avant le premier `save`.
 - **Relation Projet / Tache** : `Tache` est le côté propriétaire (`projet_id`), `Projet.taches` le côté inverse (`mappedBy`). Cette liste sert à la cascade de suppression ; la lecture passe par `findByProjetId`, car la liste est chargée tardivement.
 - **Commentaires** : même principe, la cascade de `Tache.commentaires` les supprime avec leur tâche (donc aussi avec le projet).
+- **Historique** : `TacheService.changerStatut` est la seule façon de changer un statut. La méthode est `@Transactional` : le statut et sa ligne d'historique sont enregistrés ensemble, ou pas du tout.
 - **Étiquettes en `EAGER`** : elles sont lues hors d'une requête au repository, un chargement tardif échouerait.
 - **Menu** : `MenuConsole` lit et affiche seulement ; les refus viennent des services et des entités, et sont affichés sans arrêter le programme.
 - **Recherche** : une seule requête JPQL où un critère null est ignoré. `left join` garde les tâches non assignées ou sans étiquette ; `distinct` évite qu'une tâche à deux étiquettes apparaisse deux fois.
 
 ## Ce qui n'a pas été fait, et pourquoi
 
-- **Should (US-8 et US-9)** et **Could (US-10 à US-13)** : nous avons donné la priorité au socle obligatoire.
+- **Should (US-9)** et **Could (US-10 à US-13)** : nous avons donné la priorité au socle obligatoire.
 - **Bonus `@EntityGraph`** : facultatif, non traité.
