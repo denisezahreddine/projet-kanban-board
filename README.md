@@ -66,6 +66,7 @@ erDiagram
 | US-6 Commenter une tâche | « Commentaires de », « Suppressions » |
 | US-7 Menu console | menu affiché après le scénario |
 | US-8 Historique des statuts | « Historique de » |
+| US-9 Statistiques par la base | « Charge par personne », « Tâches en retard » |
 
 ## Choix de conception
 
@@ -79,9 +80,10 @@ erDiagram
 - **Historique** : `TacheService.changerStatut` est la seule façon de changer un statut. La méthode est `@Transactional` : le statut et sa ligne d'historique sont enregistrés ensemble, ou pas du tout.
 - **Étiquettes en `EAGER`** : elles sont lues hors d'une requête au repository, un chargement tardif échouerait.
 - **Menu** : `MenuConsole` lit et affiche seulement ; les refus viennent des services et des entités, et sont affichés sans arrêter le programme.
+- **Statistiques** : la charge par personne (`group by`, `count`, projection dans le record `ChargePersonne`) et les tâches en retard sont calculées en JPQL ; le `left join` garde les personnes sans tâche. L'avancement et la répartition par statut restent en streams.
 - **Recherche** : une seule requête JPQL où un critère null est ignoré. `left join` garde les tâches non assignées ou sans étiquette ; `distinct` évite qu'une tâche à deux étiquettes apparaisse deux fois.
 
 ## Ce qui n'a pas été fait, et pourquoi
 
-- **Should (US-9)** et **Could (US-10 à US-13)** : nous avons donné la priorité au socle obligatoire.
+- **Could (US-10 à US-13)** : nous avons donné la priorité aux stories Must et Should.
 - **Bonus `@EntityGraph`** : facultatif, non traité.

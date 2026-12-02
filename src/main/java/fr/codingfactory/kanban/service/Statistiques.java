@@ -3,7 +3,6 @@ package fr.codingfactory.kanban.service;
 import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
-import fr.codingfactory.kanban.model.Utilisateur;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -51,22 +50,6 @@ public class Statistiques {
                         s -> compte.getOrDefault(s, 0L),      // valeur : son compte, ou 0
                         (a, b) -> a,                          // fusion : jamais utilisée
                         () -> new EnumMap<>(Statut.class)));  // Map à créer
-    }
-
-    /** Tâches en retard, de la plus ancienne échéance à la plus récente. */
-    public List<Tache> enRetard() {
-        return taches.stream()
-                .filter(t -> t.estEnRetard(aujourdhui))
-                .sorted(Comparator.comparing(Tache::getEcheance))
-                .toList();
-    }
-
-    /** Nombre de tâches non terminées par personne (tâches non assignées ignorées). */
-    public Map<Utilisateur, Long> chargeParUtilisateur() {
-        return taches.stream()
-                .filter(t -> t.getAssigne() != null)
-                .filter(t -> !t.estTerminee())
-                .collect(Collectors.groupingBy(Tache::getAssigne, Collectors.counting()));
     }
 
     /** Les n tâches non terminées les plus prioritaires (ordre naturel de Tache). */

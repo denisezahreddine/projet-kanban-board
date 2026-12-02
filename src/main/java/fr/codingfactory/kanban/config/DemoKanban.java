@@ -78,7 +78,7 @@ public class DemoKanban implements CommandLineRunner {
         Tache t3 = tacheService.creer("Écrire la doc", null, Priorite.MOYENNE, null, "doc");
 
         tacheService.modifier(t3.getId(), "Écrire le README", "Lancement et schéma des tables",
-                Priorite.BASSE, null);
+                Priorite.BASSE, j.minusDays(1));
         tacheService.assigner(t1.getId(), alice.getId());
         tacheService.assigner(t2.getId(), bob.getId());
         tacheService.changerStatut(t2.getId(), Statut.EN_COURS);
@@ -187,6 +187,10 @@ public class DemoKanban implements CommandLineRunner {
         System.out.println("Par statut      : " + stats.nombreParStatutComplet());
         System.out.println("Avancement      : " + Math.round(stats.tauxAvancement()) + " %");
         System.out.println(stats.resumeParUtilisateur());
+
+        // US-9 : calculées par la base
+        afficher("Charge par personne (JPQL)", tacheService.chargeParPersonne());
+        afficher("Tâches en retard (JPQL)", tacheService.enRetard());
     }
 
     private static void titre(String texte) {
