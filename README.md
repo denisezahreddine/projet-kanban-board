@@ -2,7 +2,7 @@
 
 Application de gestion de tâches en Java 17 et Spring Boot 4.1. Les données sont enregistrées dans une base H2 en fichier avec Spring Data JPA.
 
-## Équipe et rôles
+## Équipe
 
 Membres : 
 - Ivan Besevic
@@ -85,7 +85,7 @@ erDiagram
 | US-9 Statistiques par la base | « Charge par personne », « Tâches en retard » |
 | US-10 Limite de tâches en cours | « Limite de tâches en cours par personne » (premier lancement) |
 | US-11 Trier et paginer | « Tri … page 1/2 », choix 5 du menu |
-| US-12 PostgreSQL | profil `postgres` (à vérifier sur une base lancée avec Docker) |
+| US-12 PostgreSQL | profil `postgres`, sur une base lancée avec Docker |
 | US-13 Tests des repositories | `mvn test` |
 
 ## Choix de conception

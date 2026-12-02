@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
  * Point d'entrée. @SpringBootApplication active :
- *  - la configuration automatique (Tomcat, Jackson, validation...),
+ *  - la configuration automatique (Tomcat, JPA, source de données...),
  *  - le scan des composants dans ce package et ses sous-packages
  *    (@RestController, @Service, @Configuration...).
  */
