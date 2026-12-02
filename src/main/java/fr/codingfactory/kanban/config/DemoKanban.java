@@ -52,6 +52,7 @@ public class DemoKanban implements CommandLineRunner {
         if (utilisateurService.compter() == 0) {
             creerDonneesDeDemo();
             montrerSuppressions();
+            montrerLimiteEnCours();
         }
 
         montrerTaches();
@@ -112,6 +113,20 @@ public class DemoKanban implements CommandLineRunner {
     private void afficherTotaux(String moment) {
         System.out.println(moment + " : " + tacheService.compter() + " tâche(s), "
                 + commentaireService.compter() + " commentaire(s)");
+    }
+
+    /** US-10 : une tâche de trop en cours est refusée (les tâches d'essai sont ensuite supprimées). */
+    private void montrerLimiteEnCours() {
+        titre("Limite de tâches en cours par personne : " + tacheService.getLimiteEnCours());
+        Utilisateur personne = utilisateurService.lister().get(0);
+        for (int i = 1; i <= tacheService.getLimiteEnCours() + 1; i++) {
+            Tache essai = tacheService.creer("Essai " + i, null, Priorite.BASSE, null);
+            tacheService.assigner(essai.getId(), personne.getId());
+            tenter(() -> System.out.println("Accepté : "
+                    + tacheService.changerStatut(essai.getId(), Statut.EN_COURS)));
+        }
+        tacheService.rechercher(null, null, personne.getId(), "Essai", null)
+                .forEach(t -> tacheService.supprimer(t.getId()));
     }
 
     private void montrerTaches() {
