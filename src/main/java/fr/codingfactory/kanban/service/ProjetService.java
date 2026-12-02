@@ -5,6 +5,7 @@ import fr.codingfactory.kanban.model.Projet;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.repository.ProjetRepository;
 import fr.codingfactory.kanban.repository.TacheRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,8 +24,9 @@ public class ProjetService {
         this.tacheService = tacheService;
     }
 
+    /** Tous les projets, triés par nom. */
     public List<Projet> lister() {
-        return projets.findAll();
+        return projets.findAll(Sort.by("nom", "id"));
     }
 
     public Projet creer(String nom) {

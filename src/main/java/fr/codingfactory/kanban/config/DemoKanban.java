@@ -12,9 +12,11 @@ import fr.codingfactory.kanban.service.CommentaireService;
 import fr.codingfactory.kanban.service.ProjetService;
 import fr.codingfactory.kanban.service.Statistiques;
 import fr.codingfactory.kanban.service.TacheService;
+import fr.codingfactory.kanban.service.TriTache;
 import fr.codingfactory.kanban.service.UtilisateurService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -57,6 +59,7 @@ public class DemoKanban implements CommandLineRunner {
 
         montrerTaches();
         montrerRefus();
+        montrerPages();
         montrerRecherches();
         montrerProjets();
         montrerCommentaires();
@@ -150,6 +153,14 @@ public class DemoKanban implements CommandLineRunner {
         tenter(() -> utilisateurService.creer("Alice bis", "ALICE@kanban.fr"));
         tenter(() -> utilisateurService.creer("", "sans.nom@kanban.fr"));
         tenter(() -> utilisateurService.creer("Charlie", "email-invalide"));
+    }
+
+    /** US-11 : tri et pagination faits par la base. */
+    private void montrerPages() {
+        for (TriTache tri : TriTache.values()) {
+            Page<Tache> page = tacheService.lister(1, 2, tri);
+            afficher("Tri " + tri + ", page 1/" + page.getTotalPages(), page.getContent());
+        }
     }
 
     /** US-4 : requêtes dérivées et recherche multicritère en JPQL. */

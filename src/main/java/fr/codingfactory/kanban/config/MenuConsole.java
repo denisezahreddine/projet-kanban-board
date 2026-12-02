@@ -5,10 +5,12 @@ import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.service.TacheService;
+import fr.codingfactory.kanban.service.TriTache;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.Order;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -24,6 +26,8 @@ import java.util.Scanner;
 @Component
 @Order(2)
 public class MenuConsole implements CommandLineRunner {
+
+    private static final int TAILLE_PAGE = 5;
 
     private final TacheService tacheService;
     private final ApplicationContext contexte;
@@ -56,6 +60,7 @@ public class MenuConsole implements CommandLineRunner {
                 2. Créer une tâche
                 3. Faire avancer une tâche
                 4. Rechercher des tâches
+                5. Parcourir les tâches par page
                 0. Quitter""");
         System.out.print("Votre choix : ");
     }
@@ -67,6 +72,7 @@ public class MenuConsole implements CommandLineRunner {
                 case "2" -> creer();
                 case "3" -> faireAvancer();
                 case "4" -> rechercher();
+                case "5" -> parcourir();
                 default -> System.out.println("Choix inconnu : " + choix);
             }
         } catch (KanbanException | IllegalArgumentException e) {
@@ -96,6 +102,15 @@ public class MenuConsole implements CommandLineRunner {
         String mot = lire("Mot du titre");
         String etiquette = lire("Étiquette");
         afficher(tacheService.rechercher(statut, priorite, assigneId, mot, etiquette));
+    }
+
+    private void parcourir() {
+        TriTache tri = lireValeur("Tri (TITRE par défaut)", TriTache.values());
+        int numero = lireNombre("Numéro de page").intValue();
+        Page<Tache> page = tacheService.lister(numero, TAILLE_PAGE,
+                tri == null ? TriTache.TITRE : tri);
+        System.out.println("Page " + numero + "/" + page.getTotalPages());
+        afficher(page.getContent());
     }
 
     private void afficher(List<Tache> taches) {
