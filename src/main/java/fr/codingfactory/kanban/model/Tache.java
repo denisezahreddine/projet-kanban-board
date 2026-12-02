@@ -33,6 +33,9 @@ import java.util.TreeSet;
 @Entity
 public class Tache implements Comparable<Tache> {
 
+    private static final int TITRE_MAX = 100;
+    private static final int DESCRIPTION_MAX = 1000;
+
     /**
      * Ordre naturel : priorité décroissante, puis échéance la plus proche
      * (les tâches sans échéance en dernier), puis identifiant.
@@ -50,10 +53,10 @@ public class Tache implements Comparable<Tache> {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = TITRE_MAX)
     private String titre;
 
-    @Column(length = 1000)
+    @Column(length = DESCRIPTION_MAX)
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -161,10 +164,18 @@ public class Tache implements Comparable<Tache> {
         if (titre == null || titre.isBlank()) {
             throw new IllegalArgumentException("Le titre est obligatoire");
         }
+        if (titre.length() > TITRE_MAX) {
+            throw new IllegalArgumentException("Le titre dépasse " + TITRE_MAX + " caractères");
+        }
         this.titre = titre;
     }
 
-    public void setDescription(String description) { this.description = description; }
+    public void setDescription(String description) {
+        if (description != null && description.length() > DESCRIPTION_MAX) {
+            throw new IllegalArgumentException("La description dépasse " + DESCRIPTION_MAX + " caractères");
+        }
+        this.description = description;
+    }
 
     public void setPriorite(Priorite priorite) {
         if (priorite == null) {
